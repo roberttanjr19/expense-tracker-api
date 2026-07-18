@@ -55,6 +55,8 @@ Endpoints can be tested with [Postman](https://www.postman.com/): create a user,
 - PostgreSQL + Docker deployment
 - Authentication (JWT)
 
+This API powers a separate React + TypeScript frontend: [expense-tracker-frontend](https://github.com/roberttanjr19/expense-tracker-frontend).
+
 ## Author
 
 **Robert Ortiola Tan Jr.** — Software Engineering Technician student, Centennial College
