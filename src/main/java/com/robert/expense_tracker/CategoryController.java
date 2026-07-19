@@ -1,5 +1,6 @@
 package com.robert.expense_tracker;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,14 +16,14 @@ public class CategoryController {
     }
 
     @PostMapping
-    public CategoryResponse createCategory(@RequestBody CategoryRequest request) {
-        Category category = categoryService.createCategory(request.getName(), request.getUserId());
+    public CategoryResponse createCategory(@RequestBody CategoryRequest request, Authentication authentication) {
+        Category category = categoryService.createCategory(request.getName(), authentication.getName());
         return new CategoryResponse(category);
     }
 
     @GetMapping
-    public List<CategoryResponse> getAllCategories() {
-        return categoryService.getAllCategories().stream()
+    public List<CategoryResponse> getCategories(Authentication authentication) {
+        return categoryService.getCategoriesForUser(authentication.getName()).stream()
                 .map(CategoryResponse::new)
                 .collect(Collectors.toList());
     }

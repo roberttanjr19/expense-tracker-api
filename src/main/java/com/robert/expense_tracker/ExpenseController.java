@@ -1,5 +1,7 @@
 package com.robert.expense_tracker;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,22 +18,21 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public ExpenseResponse createExpense(@Valid @RequestBody ExpenseRequest request) {
-        Expense expense = expenseService.createExpense(request);
+    public ExpenseResponse createExpense(@Valid @RequestBody ExpenseRequest request, Authentication authentication) {
+        Expense expense = expenseService.createExpense(request, authentication.getName());
         return new ExpenseResponse(expense);
     }
 
     @GetMapping
-    public List<ExpenseResponse> getAllExpenses() {
-        return expenseService.getAllExpenses().stream()
+    public List<ExpenseResponse> getExpenses(Authentication authentication) {
+        return expenseService.getExpensesForUser(authentication.getName()).stream()
                 .map(ExpenseResponse::new)
                 .collect(Collectors.toList());
     }
 
-    @GetMapping("/user/{userId}")
-    public List<ExpenseResponse> getExpensesByUser(@PathVariable Long userId) {
-        return expenseService.getExpensesByUser(userId).stream()
-                .map(ExpenseResponse::new)
-                .collect(Collectors.toList());
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteExpense(@PathVariable Long id, Authentication authentication) {
+        expenseService.deleteExpense(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 }

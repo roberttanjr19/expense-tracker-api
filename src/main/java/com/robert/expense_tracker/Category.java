@@ -3,7 +3,7 @@ package com.robert.expense_tracker;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "categories", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"}))
 public class Category {
 
     @Id

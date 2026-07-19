@@ -18,9 +18,6 @@ public class ExpenseRequest {
     @NotNull(message = "expenseDate is required")
     private LocalDate expenseDate;
 
-    @NotNull(message = "userId is required")
-    private Long userId;
-
     @NotNull(message = "categoryId is required")
     private Long categoryId;
 
@@ -32,9 +29,6 @@ public class ExpenseRequest {
 
     public LocalDate getExpenseDate() { return expenseDate; }
     public void setExpenseDate(LocalDate expenseDate) { this.expenseDate = expenseDate; }
-
-    public Long getUserId() { return userId; }
-    public void setUserId(Long userId) { this.userId = userId; }
 
     public Long getCategoryId() { return categoryId; }
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
