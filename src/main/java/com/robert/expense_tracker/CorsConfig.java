@@ -10,8 +10,15 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                // Allow BOTH ports — Vite falls back to 5174 when 5173 is taken
-                .allowedOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")
+                .allowedOriginPatterns(
+                        // Local dev — Vite falls back to 5174/5175 when 5173 is taken
+                        "http://localhost:5173",
+                        "http://localhost:5174",
+                        "http://localhost:5175",
+                        // Deployed frontend (production + Vercel preview deployments,
+                        // which all share the "expense-tracker-frontend-" prefix)
+                        "https://expense-tracker-frontend-*.vercel.app"
+                )
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
                 .allowedHeaders("*");
     }
