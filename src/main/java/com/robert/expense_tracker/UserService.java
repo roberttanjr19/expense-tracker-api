@@ -3,7 +3,6 @@ package com.robert.expense_tracker;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service  // Marks this as a service-layer component Spring manages
 public class UserService {
@@ -17,13 +16,9 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User getUserById(Long id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id " + id));
-    }
-
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + email));
     }
 
     public User createUser(User user) {

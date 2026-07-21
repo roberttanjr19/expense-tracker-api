@@ -49,6 +49,33 @@ public class ExpenseService {
         return expenseRepository.findByUserId(user.getId());
     }
 
+    public Expense updateExpense(Long id, ExpenseRequest request, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));
+
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found with id " + id));
+
+        // ownership check: this expense must belong to the logged-in user
+        if (!expense.getUser().getId().equals(user.getId())) {
+            throw new ResourceNotFoundException("Expense not found with id " + id);
+        }
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id " + request.getCategoryId()));
+
+        // ownership check: this category must belong to the logged-in user
+        if (!category.getUser().getId().equals(user.getId())) {
+            throw new ResourceNotFoundException("Category not found with id " + request.getCategoryId());
+        }
+
+        expense.setAmount(request.getAmount());
+        expense.setDescription(request.getDescription());
+        expense.setExpenseDate(request.getExpenseDate());
+        expense.setCategory(category);
+        return expenseRepository.save(expense);
+    }
+
     public void deleteExpense(Long id, String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));

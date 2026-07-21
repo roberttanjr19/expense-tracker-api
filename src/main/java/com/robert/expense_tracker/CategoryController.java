@@ -1,5 +1,6 @@
 package com.robert.expense_tracker;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -26,5 +27,18 @@ public class CategoryController {
         return categoryService.getCategoriesForUser(authentication.getName()).stream()
                 .map(CategoryResponse::new)
                 .collect(Collectors.toList());
+    }
+
+    @PutMapping("/{id}")
+    public CategoryResponse renameCategory(@PathVariable Long id, @RequestBody CategoryRequest request,
+                                            Authentication authentication) {
+        Category category = categoryService.renameCategory(id, request.getName(), authentication.getName());
+        return new CategoryResponse(category);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long id, Authentication authentication) {
+        categoryService.deleteCategory(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 }

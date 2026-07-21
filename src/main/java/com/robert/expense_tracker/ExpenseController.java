@@ -30,6 +30,14 @@ public class ExpenseController {
                 .collect(Collectors.toList());
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ExpenseResponse> updateExpense(@PathVariable Long id,
+                                                           @Valid @RequestBody ExpenseRequest request,
+                                                           Authentication authentication) {
+        Expense expense = expenseService.updateExpense(id, request, authentication.getName());
+        return ResponseEntity.ok(new ExpenseResponse(expense));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteExpense(@PathVariable Long id, Authentication authentication) {
         expenseService.deleteExpense(id, authentication.getName());
