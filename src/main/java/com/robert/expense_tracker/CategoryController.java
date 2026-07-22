@@ -18,7 +18,7 @@ public class CategoryController {
 
     @PostMapping
     public CategoryResponse createCategory(@RequestBody CategoryRequest request, Authentication authentication) {
-        Category category = categoryService.createCategory(request.getName(), authentication.getName());
+        Category category = categoryService.createCategory(request.getName(), request.getIcon(), authentication.getName());
         return new CategoryResponse(category);
     }
 
@@ -32,7 +32,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     public CategoryResponse renameCategory(@PathVariable Long id, @RequestBody CategoryRequest request,
                                             Authentication authentication) {
-        Category category = categoryService.renameCategory(id, request.getName(), authentication.getName());
+        Category category = categoryService.renameCategory(id, request.getName(), request.getIcon(), authentication.getName());
         return new CategoryResponse(category);
     }
 

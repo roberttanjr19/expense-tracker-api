@@ -17,7 +17,7 @@ public class CategoryService {
         this.expenseRepository = expenseRepository;
     }
 
-    public Category createCategory(String name, String userEmail) {
+    public Category createCategory(String name, String icon, String userEmail) {
         // find the user this category belongs to, from their token identity
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));
@@ -30,6 +30,7 @@ public class CategoryService {
 
         Category category = new Category();
         category.setName(trimmedName);
+        category.setIcon(icon);          // null if the request didn't include one
         category.setUser(user);          // attach the owner
         return categoryRepository.save(category);
     }
@@ -41,7 +42,7 @@ public class CategoryService {
         return categoryRepository.findByUserId(user.getId());
     }
 
-    public Category renameCategory(Long id, String newName, String userEmail) {
+    public Category renameCategory(Long id, String newName, String icon, String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));
 
@@ -63,6 +64,7 @@ public class CategoryService {
         }
 
         category.setName(trimmedName);
+        category.setIcon(icon);          // null if the request didn't include one
         return categoryRepository.save(category);
     }
 

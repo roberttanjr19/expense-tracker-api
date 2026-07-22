@@ -13,6 +13,10 @@ public class Category {
     @Column(nullable = false)
     private String name;
 
+    // Short icon NAME (e.g. "shopping-cart"), never image data. Nullable: existing rows
+    // and manually created categories without an icon are still valid.
+    private String icon;
+
     // THE RELATIONSHIP: many categories belong to one user.
     @ManyToOne                              // many Category -> one User
     @JoinColumn(name = "user_id", nullable = false)  // creates the user_id foreign key column
@@ -33,6 +37,13 @@ public class Category {
     }
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public User getUser() {
