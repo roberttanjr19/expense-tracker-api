@@ -57,6 +57,17 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
+    // Handles a bad year/month filter on GET /api/expenses -> returns 400 with a clear message
+    @ExceptionHandler(InvalidExpenseFilterException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidExpenseFilter(InvalidExpenseFilterException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", 400);
+        body.put("error", "Bad Request");
+        body.put("message", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
     // Handles validation failures -> returns 400 listing each invalid field
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {

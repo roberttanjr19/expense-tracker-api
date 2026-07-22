@@ -1,6 +1,7 @@
 package com.robert.expense_tracker;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -42,11 +43,39 @@ public class ExpenseService {
         return expenseRepository.save(expense);
     }
 
-    public List<Expense> getExpensesForUser(String userEmail) {
+    public List<Expense> getExpensesForUser(String userEmail, Integer year, Integer month) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));
 
-        return expenseRepository.findByUserId(user.getId());
+        // No filter supplied at all -> keep the old behaviour, every expense for this user.
+        if (year == null && month == null) {
+            return expenseRepository.findByUserId(user.getId());
+        }
+
+        // A month without a year (or vice versa) doesn't identify a real calendar month.
+        if (year == null || month == null) {
+            throw new InvalidExpenseFilterException("Both year and month must be provided together, or neither.");
+        }
+
+        if (month < 1 || month > 12) {
+            throw new InvalidExpenseFilterException("month must be between 1 and 12");
+        }
+
+        if (year < 1900 || year > 2100) {
+            throw new InvalidExpenseFilterException("year must be between 1900 and 2100");
+        }
+
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth()); // last day of that month, leap years included
+
+        return expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateAsc(user.getId(), start, end);
+    }
+
+    public List<MonthlySummaryResponse> getMonthlySummariesForUser(String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + userEmail));
+
+        return expenseRepository.findMonthlySummariesByUserId(user.getId());
     }
 
     public Expense updateExpense(Long id, ExpenseRequest request, String userEmail) {

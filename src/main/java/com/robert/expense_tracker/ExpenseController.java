@@ -24,10 +24,17 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public List<ExpenseResponse> getExpenses(Authentication authentication) {
-        return expenseService.getExpensesForUser(authentication.getName()).stream()
+    public List<ExpenseResponse> getExpenses(@RequestParam(required = false) Integer year,
+                                              @RequestParam(required = false) Integer month,
+                                              Authentication authentication) {
+        return expenseService.getExpensesForUser(authentication.getName(), year, month).stream()
                 .map(ExpenseResponse::new)
                 .collect(Collectors.toList());
+    }
+
+    @GetMapping("/summary/months")
+    public List<MonthlySummaryResponse> getMonthlySummaries(Authentication authentication) {
+        return expenseService.getMonthlySummariesForUser(authentication.getName());
     }
 
     @PutMapping("/{id}")
