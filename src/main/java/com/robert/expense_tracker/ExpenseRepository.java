@@ -40,4 +40,28 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             ORDER BY YEAR(e.expenseDate) DESC, MONTH(e.expenseDate) DESC
             """)
     List<MonthlySummaryResponse> findMonthlySummariesByUserId(@Param("userId") Long userId);
+
+    // Per-category spend for ONE calendar month, again aggregated by the database: one SUM
+    // per category, never a list of expenses handed back to Java. Powers
+    // GET /api/categories/budget-status.
+    //
+    // Note this filters on expense_date BETWEEN two bounds rather than YEAR(...)/MONTH(...),
+    // for exactly the reason spelled out on the finder above: a raw column comparison can
+    // range-scan an index, a function call on every row cannot. The caller works out the
+    // first and last day of the month.
+    //
+    // Plain JPQL - SUM, GROUP BY and BETWEEN only - so it runs unchanged on H2 and on
+    // PostgreSQL/Neon, with no dialect-specific date functions involved.
+    @Query("""
+            SELECT new com.robert.expense_tracker.CategorySpendRow(
+                e.category.id, SUM(e.amount)
+            )
+            FROM Expense e
+            WHERE e.user.id = :userId
+              AND e.expenseDate BETWEEN :start AND :end
+            GROUP BY e.category.id
+            """)
+    List<CategorySpendRow> findCategorySpendByUserIdAndMonth(@Param("userId") Long userId,
+                                                             @Param("start") LocalDate start,
+                                                             @Param("end") LocalDate end);
 }

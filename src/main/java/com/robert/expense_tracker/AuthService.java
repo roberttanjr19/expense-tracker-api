@@ -49,7 +49,9 @@ public class AuthService {
         // brand new user has no categories yet.
         UserRole role = UserRole.fromString(request.getRole());
         for (StarterCategory starter : role.getStarterCategories()) {
-            categoryService.createCategory(starter.name(), starter.icon(), saved.getEmail());
+            // null budget: starter categories arrive with no spending limit, the user sets
+            // their own later via POST/PUT /api/categories.
+            categoryService.createCategory(starter.name(), starter.icon(), null, saved.getEmail());
         }
 
         return new UserResponse(saved);
